@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کتابخانه دروس پزشکی</title>
+<meta name="claude:search" content="کتابخانه‌ی دروس پزشکی به زبان فارسی. با انتخاب نام هر درس، بخش‌های آن درس نمایش داده می‌شود.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f3;--ink:#14262e;--muted:#526770;--line:#c3d0d4;--card:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c22;--ink:#e6eef0;--muted:#9db1b8;--line:#2c424b;--card:#172a32}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c22;--ink:#e6eef0;--muted:#9db1b8;--line:#2c424b;--card:#172a32}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+main{max-width:640px;margin:auto;padding:32px 20px}
+h1{font-size:2rem;margin:0;font-weight:800}
+p{margin:4px 0 24px;color:var(--muted)}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shelf button{border:0;border-radius:10px;padding:12px 6px;background:var(--card);color:var(--ink);border-inline-start:6px solid var(--c);font:600 .95rem Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+.shelf button[aria-pressed="true"]{background:var(--c);color:#fff}
+.shelf button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+section{margin-top:28px;background:var(--card);border-inline-start:8px solid var(--c);padding:16px 20px}
+h2{margin:0;font-size:1.35rem}
+section p{margin-bottom:8px}
+ul{list-style:none;margin:0;padding:0}
+li{flex-wrap:wrap;display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+li span{color:var(--muted);font-size:.85rem;white-space:nowrap}
+a{color:inherit;flex:1}
+details{width:100%}
+details a{display:block;padding:6px 16px}
+summary{cursor:pointer;color:var(--muted)}
+#q{width:100%;font:inherit;padding:10px 14px;margin-bottom:20px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{white-space:nowrap;font-size:.85rem;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.shelf button{transition:height .2s}}
+</style>
+</head>
+<body>
+<main>
+<h1>کتابخانه دروس پزشکی</h1>
+<p>برای دیدن سرفصل‌ها، یک درس را انتخاب کنید.</p>
+<input id="q" type="search" placeholder="جست‌وجوی درس، مثلاً پاتولوژی" aria-label="جست‌وجوی درس">
+<p id="tg">کانال فایل‌ها هنوز وصل نشده است.</p>
+<div class="shelf" id="shelf"></div>
+<section id="panel" aria-live="polite"></section>
+</main>
+<script>
+// برای افزودن جزوه: به‌جای رشته، [عنوان, لینک] بنویسید
+const colors=['#7a3e8e','#1f7a5c','#2c5f9e','#a8323e','#8a5a14'];
+// کتاب مرجع رایج هر درس
+const REF='Nelson,Schwartz,Williams Obstetrics و Berek,Harrison و Brenner,Braunwald,Williams Endocrinology,Sleisenger,Firestein & Kelley,Harrison و Murray & Nadel,Harrison و Williams Hematology,Fitzpatrick,Kaplan & Sadock,Cummings,Campbell,Campbell-Walsh,Mandell,Adams & Victor,Vaughan & Asbury,Grainger,Katzung,Robbins,Park و Gordis,منابع مصوب وزارت بهداشت'.split(',');
+const FREE=[['StatPearls (مرور رایگان)','https://www.ncbi.nlm.nih.gov/books/NBK430685/'],['Merck Manual Professional','https://www.merckmanuals.com/professional'],['راهنماهای WHO','https://www.who.int/publications/who-guidelines'],['سرفصل رسمی USMLE (مرحله ۱ و ۲)','https://www.usmle.org']];
+const PARTS=['جزوه‌ی کلاس','خلاصه و نکات پرتکرار','USMLE Step 1: علوم پایه و سازوکار بیماری','USMLE Step 2 CK: تشخیص و درمان','آزمون‌های ایران: علوم پایه، پیش‌کارورزی، دستیاری','بانک سؤال با پاسخ','فلش‌کارت (Anki)','الگوریتم و گایدلاین','کیس بالینی','تصویر و اطلس','ویدیو و پادکست'];
+const courses='اطفال,جراحی,زنان,کلیه,قلب,غدد,گوارش,روماتولوژی,ریه,هماتولوژی,پوست,روان,گوش حلق بینی,ارتوپدی,اورولوژی,عفونی,نورولوژی,چشم,رادیولوژی,فارماکولوژی,پاتولوژی,آمار و اپیدمی,اخلاق پزشکی'.split(',').map((n,i)=>({id:'c'+i,name:n,c:colors[i%5],h:'auto',d:'بخش‌های '+n,t:[['رفرنس: '+REF[i],''],...PARTS.map(x=>[x,'']),...FREE]}));
+const shelf=document.getElementById('shelf'),panel=document.getElementById('panel');
+// لینک دعوت کانال خصوصی تلگرام را بین دو گیومه بگذارید
+const TELEGRAM='https://t.me/+OiwzNXvY2kw2M2Y0';
+if(TELEGRAM)document.getElementById('tg').innerHTML=`<a href="${TELEGRAM}" target="_blank" rel="noopener">درخواست عضویت در کانال فایل‌ها</a>`;
+let done={};try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
+const q=document.getElementById('q');
+const row=([n,u])=>{const key=current.name+'|'+n;return`<li>${u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:n}<label><input type="checkbox" data-u="${key}" ${done[key]?'checked':''}> خواندم</label></li>`};
+let current;
+function show(id){
+const k=current=courses.find(x=>x.id===id)||courses[0],w=q.value.trim();
+[...shelf.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k.id));
+panel.style.setProperty('--c',k.c);
+if(w){const hit=courses.filter(c=>c.name.includes(w)).map(c=>[c.name,'#'+c.id]);panel.innerHTML=`<h2>نتیجه‌ی جست‌وجو</h2><ul>${hit.map(([n,u])=>`<li><a href="${u}" onclick="document.getElementById('q').value=''">${n}</a></li>`).join('')||'<li>درسی پیدا نشد؛ واژه‌ی دیگری بنویسید.</li>'}</ul>`;return}
+panel.innerHTML=`<h2>${k.name}</h2><p>${k.d}</p><ul>${k.t.map(row).join('')}</ul>`;
+}
+q.oninput=()=>show(current.id);
+panel.onchange=e=>{done[e.target.dataset.u]=e.target.checked;try{localStorage.setItem('done',JSON.stringify(done))}catch(x){}};
+courses.forEach(k=>{const b=document.createElement('button');b.textContent=k.name;b.dataset.id=k.id;b.style.cssText=`--c:${k.c};--h:${k.h}`;b.onclick=()=>{location.hash=k.id;show(k.id);panel.scrollIntoView()};shelf.append(b)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
